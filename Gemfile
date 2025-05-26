@@ -56,5 +56,5 @@ gem 'twilio-ruby'
 gem 'sidekiq'
 gem 'redis'
 gem 'sidekiq-cron'
-gem 'carrierwave', '~> 3.0'
+gem 'carrierwave', '~> 3.1'
 gem "dotenv", "~> 3.1"
