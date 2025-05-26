@@ -1,0 +1,152 @@
+<div class="p-4 m-2 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+  <div class="items-center justify-between lg:flex">
+    <div class="mb-4 lg:mb-0">
+      <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Task</h3>
+      <span class="text-base font-normal text-gray-500 dark:text-gray-400">List of all your created tasks.</span>
+    </div>
+    <div class="items-center sm:flex">
+      <div class="flex items-center">
+        <button type="button" data-modal-target="add-task-modal" data-modal-toggle="add-task-modal" class="inline-flex items-center justify-center w-1/2 me-2 px-3 py-2 text-sm font-medium text-center text-white rounded-lg bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 sm:w-auto dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+          <svg class="w-5 h-5 mr-2 -ml-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd"></path></svg>
+          Add Task
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-col mt-6">
+    <div class="overflow-x-auto rounded-lg">
+      <div class="inline-block min-w-full align-middle">
+        <div class="overflow-hidden shadow sm:rounded-lg">
+          <div class="container mx-auto py-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <% @tasks.each do |task| %>
+                <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                  <!-- Card Header: task Name and Status -->
+                  <div class="bg-gray-800 text-white flex justify-between items-center px-4 py-2">
+                    <h2 class="text-lg font-bold"><%= task.name.truncate(15) %></h2>
+                    <span class="px-2 py-1 rounded-full text-sm font-semibold <%= tasks_status_badge_color(task.completed) %>">
+                      <%= task.completed ? "Completed" : "New" rescue '-' %>
+                    </span>
+                    <span class="px-2 py-1 rounded-full text-sm font-semibold <%= cron_status_badge(task.id) %>">
+                      <%= cron_status_check(task.id) %>
+                    </span>
+                  </div>
+                          
+                  <!-- Card Body: Task File Path -->
+                  <div class="p-4 bg-gray-50">
+                    <% if task.file_path.present? %>
+                      <div class="flex justify-between items-center">
+                        <!-- File Name -->
+                        <span class="text-gray-800 text-sm truncate" title="<%= task.file_path.file.filename %>">
+                          File Name:
+                        </span>
+                        <span class="text-gray-500 text-sm truncate" title="<%= task.file_path.file.filename %>">
+                          <%= task.file_path.file.filename %>
+                        </span>
+                        <!-- Download Icon -->
+                        <%= link_to task.file_path.url, download: task.file_path.file.filename, class: "text-blue-500 hover:text-blue-700", title: "Download File" do %>
+                          <i class="fas fa-download"></i> <!-- Download Icon -->
+                        <% end %>                        
+                      </div>
+                    <% else %>
+                      <span class="text-gray-500 text-sm italic">No file uploaded</span>
+                    <% end %>
+                  </div>
+                  
+                  <div class="p-4 bg-gray-50">
+                    <div class="flex justify-between items-center">                      
+                      <span class="text-gray-800 text-sm truncate" title="<%= task.current_line %>">
+                        Last Executed Index: 
+                      </span>
+                      <span class="text-gray-500 text-sm truncate" title="<%= task.current_line %>">
+                        <%= task.current_line %>
+                      </span>                      
+                    </div>                    
+                  </div>
+                  
+                  <div class="p-4 bg-gray-50">
+                    <div class="flex justify-between items-center">                      
+                      <span class="text-gray-800 text-sm truncate" title="<%= task.success_count %>">
+                        Success Count: 
+                      </span>
+                      <span class="text-gray-500 text-sm truncate" title="<%= task.success_count %>">
+                        <%= task.success_count %>
+                      </span>                      
+                    </div>                    
+                  </div>
+                  
+                  <div class="p-4 bg-gray-50">
+                    <div class="flex justify-between items-center">                      
+                      <span class="text-gray-800 text-sm truncate" title="<%= task.failure_count %>">
+                        Failure Count: 
+                      </span>
+                      <span class="text-gray-500 text-sm truncate" title="<%= task.failure_count %>">
+                        <%= task.failure_count %>
+                      </span>                      
+                    </div>                    
+                  </div>
+
+          
+                  <!-- Card Footer: Created At and Action Icons -->
+                  <div class="flex justify-between items-center p-4 bg-gray-100">
+                    <div class="text-gray-600 text-sm">
+                      Created: <%= task.created_at.strftime('%b %d, %Y at %I:%M:%S %p') %>
+                    </div>
+                    <div class="flex space-x-4">
+                      <%= link_to edit_task_path(task), class: "text-yellow-500 hover:text-yellow-700", data: {tooltip_target: "edit-tooltip-#{task.id}"} do %>
+                        <i class="fas fa-edit"></i> <!-- Edit Icon -->
+                      <% end %>
+                      <div id="edit-tooltip-<%= task.id %>" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
+                        Edit
+                        <div class="tooltip-arrow" data-popper-arrow></div>
+                      </div>
+                                            
+          
+                      <%= link_to task_path(task), class: "text-red-500 hover:text-red-700", data: { turbo_method: :delete, turbo_confirm: 'Are you sure to delete this task?', tooltip_target: "delete-tooltip-#{task.id}" } do %>
+                        <i class="fas fa-trash-alt"></i> <!-- Delete Icon -->
+                      <% end %>
+                      
+                      <div id="delete-tooltip-<%= task.id %>" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
+                        Delete
+                        <div class="tooltip-arrow" data-popper-arrow></div>
+                      </div>
+                    
+                      <%= link_to task_path(task), class: "text-blue-500 hover:text-blue-700", data: { tooltip_target: "show-tooltip-#{task.id}" } do %>
+                        <i class="fas fa-eye"></i> <!-- Show Icon -->
+                      <% end %>  
+                      <div id="show-tooltip-<%= task.id %>" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
+                        Show
+                        <div class="tooltip-arrow" data-popper-arrow></div>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add task Modal -->
+<div class="fixed left-0 right-0 z-50 items-center justify-center hidden overflow-x-hidden overflow-y-auto top-4 md:inset-0 h-modal sm:h-full" id="add-task-modal">
+  <div class="relative w-full h-full max-w-4xl px-4 md:h-auto">
+    <!-- Modal content -->
+    <div class="relative bg-white rounded-lg shadow dark:bg-gray-800">
+      <!-- Modal header -->
+      <div class="flex items-start justify-between p-5 border-b rounded-t dark:border-gray-700">
+        <h3 class="text-xl font-semibold dark:text-white">
+            Creating new task
+        </h3>
+        <button type="button" class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-700 dark:hover:text-white" data-modal-toggle="add-task-modal">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>  
+        </button>
+      </div>
+      <!-- Modal body -->
+      <%= render template: "tasks/new" %>
+    </div>
+  </div>
+</div>
